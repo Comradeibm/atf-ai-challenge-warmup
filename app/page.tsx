@@ -92,7 +92,7 @@ export default function Home() {
       if (authMode === "signup") {
         const { data, error: signUpError } = await supabase.auth.signUp({
           email: email.trim(), password,
-          options: { data: { full_name: fullName.trim() } }
+          options: { data: { full_name: fullName.trim() }, emailRedirectTo: window.location.origin }
         });
         if (signUpError) throw signUpError;
         if (data.session) {
