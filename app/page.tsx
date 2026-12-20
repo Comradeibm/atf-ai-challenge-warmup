@@ -181,7 +181,9 @@ export default function Home() {
 
   const doneCount = tasks.filter(task => task.completed).length;
   const filteredTasks = useMemo(() => tasks.filter(task => {
-    const matchesList = activeList === "all" || task.list_id === activeList;
+    const today = new Date(); today.setHours(0,0,0,0);
+    const due = task.due_date ? new Date(task.due_date + "T00:00:00") : null;
+    const matchesList = activeList === "all" || (activeList === "today" ? !!due && due.getTime() === today.getTime() : activeList === "upcoming" ? !!due && due.getTime() > today.getTime() && !task.completed : task.list_id === activeList);
     const matchesStatus = filter === "all" || (filter === "completed" ? task.completed : !task.completed);
     const text = (task.title + " " + task.note).toLowerCase();
     return matchesList && matchesStatus && text.includes(query.toLowerCase());
