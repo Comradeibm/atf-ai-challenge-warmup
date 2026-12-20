@@ -6,7 +6,7 @@ import {
   ListTodo, Pencil, X, FolderPlus, LayoutDashboard, Loader2, AlertCircle,
   CheckCircle2, Circle, ChevronRight
 } from "lucide-react";
-import { createClient } from "@/lib/supabase";
+import { createClient } from "../lib/supabase";
 
 type TaskList = { id: string; name: string; created_at: string };
 type Task = {
