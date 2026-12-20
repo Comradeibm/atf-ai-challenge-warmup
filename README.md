@@ -24,6 +24,11 @@ NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=YOUR_SUPABASE_PUBLISHABLE_KEY
 
 The publishable key is designed for browser use. Database access is protected by Row Level Security. Never expose a Supabase secret/service-role key in client-side code.
 
+#Live Demo
+
+Visit the live application: https://atf-ai-challenge-warmup.vercel.app
+
+
 ## Run locally
 Requires Node.js 18.17+ and npm.
 
@@ -31,10 +36,6 @@ Requires Node.js 18.17+ and npm.
 npm install
 npm run dev
 ```
-Live Demo
-
-Visit the live application: https://atf-ai-challenge-warmup.vercel.app
-
 
 Visit http://localhost:3000.
 
