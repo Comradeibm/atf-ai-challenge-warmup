@@ -31,6 +31,10 @@ Requires Node.js 18.17+ and npm.
 npm install
 npm run dev
 ```
+Live Demo
+
+Visit the live application: https://atf-ai-challenge-warmup.vercel.app
+
 
 Visit http://localhost:3000.
 
