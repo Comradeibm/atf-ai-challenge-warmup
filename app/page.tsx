@@ -29,6 +29,7 @@ export default function Home() {
   const [authBusy, setAuthBusy] = useState(false);
   const [authMessage, setAuthMessage] = useState("");
   const [authError, setAuthError] = useState("");
+  const [pendingConfirmationEmail, setPendingConfirmationEmail] = useState("");
 
   const [tasks, setTasks] = useState<Task[]>([]);
   const [lists, setLists] = useState<TaskList[]>([]);
@@ -98,17 +99,39 @@ export default function Home() {
         if (data.session) {
           setAuthMessage("Your account has been created. Welcome to TaskFlow!");
         } else {
+          setPendingConfirmationEmail(email.trim());
           setAuthMessage("Account created. Check your email for the confirmation link, then log in.");
           setAuthMode("login");
         }
       } else {
         const { error: signInError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
-        if (signInError) throw signInError;
+        if (signInError) {
+          if (signInError.message.toLowerCase().includes("email not confirmed")) {
+            setPendingConfirmationEmail(email.trim());
+            setAuthError("Please confirm your email address before logging in. You can request a new confirmation email below.");
+            return;
+          }
+          throw signInError;
+        }
+        setPendingConfirmationEmail("");
         setAuthMessage("You are now signed in.");
       }
     } catch (err) {
       setAuthError(err instanceof Error ? err.message : "Authentication failed. Please try again.");
     } finally { setAuthBusy(false); }
+  }
+
+  async function resendConfirmation() {
+    if (!pendingConfirmationEmail) return;
+    setAuthBusy(true); setAuthError(""); setAuthMessage("");
+    const { error: resendError } = await supabase.auth.resend({
+      type: "signup",
+      email: pendingConfirmationEmail,
+      options: { emailRedirectTo: window.location.origin }
+    });
+    if (resendError) setAuthError(resendError.message);
+    else setAuthMessage(`A new confirmation email has been sent to ${pendingConfirmationEmail}. Check your inbox and spam folder.`);
+    setAuthBusy(false);
   }
 
   async function logout() {
@@ -203,6 +226,7 @@ export default function Home() {
           <label>Password<input required type="password" minLength={6} autoComplete={authMode === "login" ? "current-password" : "new-password"} value={password} onChange={e => setPassword(e.target.value)} placeholder="At least 6 characters"/></label>
           {authError && <div className="alert error"><AlertCircle size={16}/>{authError}</div>}
           {authMessage && <div className="alert success"><CheckCircle2 size={16}/>{authMessage}</div>}
+          {pendingConfirmationEmail && <button type="button" className="secondary full" onClick={() => void resendConfirmation()} disabled={authBusy}>{authBusy ? <Loader2 className="spin" size={16}/> : null}Resend confirmation email</button>}
           <button className="primary full" disabled={authBusy}>{authBusy ? <Loader2 className="spin" size={17}/> : null}{authMode === "login" ? "Log in to TaskFlow" : "Create my account"}<ChevronRight size={17}/></button>
         </form>
         <p className="auth-foot">Your tasks are private and securely stored in your account.</p>
